@@ -129,8 +129,10 @@ Most useful API methods from module svnHelper:
 <p>
   <strong>object type</strong>:tables, views, packages etc</p>
 <p>When checking in the script into the repository, the same path is used, except that root will be replaced by whichever SVN URL the user provides as command line argument. An example:</p>
-<pre>
-  <a href="https://www.universe.org/svn_repo/projects/db_structure_snapshots/mars_db/geography/tables/mountains.sql">https://www.universe.org/svn_repo/projects/db_structure_snapshots/mars_db/geography/tables/mountains.sql</a> <br/>*                                                                 **      ***       ****   *****</pre>
+```
+  https://www.universe.org/svn_repo/projects/db_structure_snapshots/mars_db/geography/tables/mountains.sql
+  *                                                                 **      ***       ****   *****
+```
 <p>Legend:</p>
 <p>'* is the root URL specified by the user for checking in database object snapshots</p>
 <p>** mars_db is the retrieved database name</p>
@@ -156,3 +158,35 @@ Most useful API methods from module svnHelper:
 <p>Obviously, it makes little sense to extract or compare schema objects owned by the schemas which are pre-installed on the Oracle database. Such schema are SYS, SYSTEM, OUTLN, just to mention a few. For this reason, an user must explicitly specify in a configuration file the schemas she is interested in when running the tool.</p>
 <p>In addition, it is also possible to focus only on object types relevant for her, as long as the types are are supported (siehe <ac:link ac:anchor="SupportedObjectTypes"/>). By default, all the supported object types are included. </p>
 <p> </p>
+
+<h2>Use Case Examples</h2>
+### Config File
+The tool always requires a configuration file to specify which schemas and object types it should operate on. Below is an exmaple:
+
+```
+# list of schemas
+INCLUDE_SCHEMA::HR
+INCLUDE_SCHEMA::SALES
+# list of object type
+INCLUDE_OBJECT_TYPE=TABLE
+INCLUDE_OBJECT_TYPE=VIEW
+
+# connect string can be of the form host:port/servic_name
+# connect username and string can also be specified on the command line
+PRIMARY_CONNECT_STRING::my_ora_db
+PRIMARY_ORA_USER::TOOLS`
+```
+
+### Checkout
+Assuming you have a config file named `my_config.txt` in the current directory, run this command:
+`./svnWatchOra.py -a checkin -f my_config.txt  -r https://my_server.local/repo/BIC-repo/projects/dbo -u bmlam `
+
+### diff-db-db
+In this example, credential to connect to a second database is required. One way to achieve that is adding the next 2 lines to the confil file:
+
+```
+PRIMARY_CONNECT_STRING::my_ora_db
+PRIMARY_ORA_USER::TOOLS
+```
+Then run the command:
+`./svnWatchOra.py -a diff-db-db -f my_config.txt`
